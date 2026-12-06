@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef7f5">
+<title>抽歌卡</title>
+<style>
+:root{
+  --bg:#eef7f5;--panel:#ffffff;--line:#d3e7e3;--text:#1f3b3a;--muted:#6b8c89;--soft:#f4faf9;
+  --accent:#2fb3a3;--accent2:#58c7b8;--blue:#5aa9d6;
+  --N:#8fa9a6;--R:#4f9bd9;--SR:#8a7fe0;--SSR:#e9a23b;--UR:#f0687c;
+  --shadow:0 10px 30px rgba(47,179,163,.14);--shadow2:0 2px 10px rgba(31,59,58,.07);
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;font-size:15px;line-height:1.55;color:var(--text);
+  background:radial-gradient(900px 520px at 8% -8%,#d2f0e9 0%,transparent 60%),radial-gradient(820px 520px at 100% 0%,#d6ebf7 0%,transparent 55%),radial-gradient(700px 500px at 50% 110%,#dff3ee 0%,transparent 60%),var(--bg);
+  background-attachment:fixed;min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:not-allowed;opacity:.5}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.app{position:relative;max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+
+.top{text-align:center;margin:6px 0 14px;position:relative}
+.vol{position:absolute;right:0;top:0;display:flex;align-items:center;gap:8px}
+.mute{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:var(--shadow2);font-size:16px;line-height:1}
+.vol input[type=range]{width:84px;height:6px;accent-color:var(--accent);cursor:pointer}
+.rv-wait{width:240px;height:300px;margin:0 auto;border-radius:16px;background:linear-gradient(135deg,#e6f4f1,#dceef6);display:grid;place-items:center;animation:shake .48s ease-in-out infinite}
+.rv-wait span{width:64px;height:64px;border-radius:50%;border:6px solid #d3e7e3;border-top-color:var(--accent);animation:spin .6s linear infinite}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg) scale(1.02)}75%{transform:rotate(3deg) scale(1.02)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.brand{font-size:30px;font-weight:800;letter-spacing:.5px;background:linear-gradient(90deg,#2fb3a3,#5aa9d6);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.15}
+.brand small{display:block;font-size:11px;letter-spacing:4px;color:var(--muted);-webkit-text-fill-color:var(--muted);font-weight:600;margin-top:2px}
+.tag{color:var(--muted);font-size:13px;margin-top:4px}
+.lvbar{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:8px;font-size:13px;color:var(--muted)}
+.lvbar .bar{width:180px;height:8px;border-radius:4px;background:#d9ebe7;overflow:hidden}
+.lvbar .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--blue));border-radius:4px;transition:width .3s}
+
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 18px;position:sticky;top:8px;z-index:5}
+.tabs button{padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.88);color:var(--muted);font-weight:600;font-size:14px;box-shadow:var(--shadow2);backdrop-filter:blur(8px);transition:.15s}
+.tabs button.on{background:linear-gradient(135deg,var(--accent),var(--blue));color:#fff;box-shadow:0 6px 16px rgba(47,179,163,.3)}
+.view{display:none}
+.view.on{display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+h3{font-size:17px;margin-bottom:8px}
+.sub{color:var(--muted);font-size:13px}
+
+.packlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.packcard{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:var(--r);background:var(--panel);border:2px solid transparent;box-shadow:var(--shadow2);transition:.15s;position:relative}
+.packcard:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.packcard.sel{border-color:var(--accent);box-shadow:0 0 0 4px rgba(47,179,163,.12),var(--shadow)}
+.packcard.locked{opacity:.6}
+.pk-ic{flex:0 0 52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:24px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.pk-nm{font-weight:700;font-size:15px}
+.pk-n{margin-left:6px;font-size:12px;color:var(--accent);font-weight:700}
+.pk-desc{font-size:12.5px;color:var(--muted);margin:2px 0 4px}
+.pk-odds{font-size:11.5px;color:var(--muted)}
+.pk-odds b{font-weight:700;color:var(--rc)}
+.pk-lock{position:absolute;right:12px;top:10px;font-size:11px;color:var(--UR);font-weight:700}
+
+.openbox{margin-top:18px;text-align:center}
+.btn{display:inline-block;padding:12px 30px;border-radius:999px;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--blue));box-shadow:0 8px 20px rgba(47,179,163,.32);transition:transform .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
+.btn.small{padding:7px 16px;font-size:13px}
+.free{margin-top:10px;font-size:13px;color:var(--muted)}
+.free b{color:var(--accent)}
+
+.reveal{margin:18px auto 0;display:none;text-align:center}
+.reveal.show{display:block}
+.reveal .card{margin:0 auto;width:240px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.rv-label{font-size:13px;color:var(--muted);margin-bottom:8px;min-height:20px}
+.rv-tip{font-size:12px;color:var(--muted);margin-top:10px}
+.rv-tags,.dt-tags{margin-top:10px}
+.rv-tags .chip,.dt-tags .chip{margin-top:0}
+@keyframes pop{0%{transform:scale(.6) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{position:relative;background:var(--panel);border-radius:16px;padding:10px 10px 12px;box-shadow:var(--shadow2);cursor:pointer;transition:transform .15s,box-shadow .15s;border:1.5px solid var(--line)}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card.r-N{--rc:var(--N)} .card.r-R{--rc:var(--R)} .card.r-SR{--rc:var(--SR)} .card.r-SSR{--rc:var(--SSR)} .card.r-UR{--rc:var(--UR)}
+.card.r-SSR,.card.r-UR{border-color:var(--rc)}
+.card.r-UR{box-shadow:0 0 0 3px rgba(240,104,124,.12),var(--shadow2)}
+.cv{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#e6f4f1,#dceef6);display:grid;place-items:center}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv .ph{font-size:40px;font-weight:800;color:rgba(47,179,163,.35)}
+.rb{position:absolute;left:16px;top:16px;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff;background:var(--rc);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.rb.big{position:static;display:inline-block;font-size:12px}
+.ct{position:absolute;right:16px;top:16px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--text)}
+.nm{font-weight:700;font-size:14px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:12px;color:var(--accent);font-weight:700;margin-top:3px}
+.card.locked{opacity:.78;cursor:default}
+.card.locked:hover{transform:none;box-shadow:var(--shadow2)}
+.card.locked .cv{background:linear-gradient(135deg,#e9f2f0,#e3edf2)}
+.card.locked .nm{color:var(--muted)}
+
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.search{flex:1 1 220px;max-width:420px;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;outline:none;font:inherit;color:var(--text)}
+.search:focus{border-color:var(--accent)}
+select{padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit;color:var(--text)}
+.dexstats{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.dexstats .ds{display:inline-flex;align-items:center;gap:5px}
+.dexstats i{width:8px;height:8px;border-radius:50%;background:var(--rc)}
+
+.trophies{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.trophy{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--panel);border:1.5px solid var(--line);opacity:.55}
+.trophy.got{opacity:1;border-color:var(--accent2);box-shadow:var(--shadow2)}
+.trophy .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--soft);font-size:18px;flex:0 0 38px}
+.trophy.got .ic{background:linear-gradient(135deg,var(--accent2),var(--blue));color:#fff}
+.trophy b{display:block;font-size:14px}
+.trophy span{font-size:12px;color:var(--muted)}
+
+.about p{margin:8px 0;font-size:14px}
+.about h3{margin-top:16px}
+.about h3:first-child{margin-top:0}
+.about code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:12.5px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px;margin:6px 0}
+.kv span{color:var(--muted)}
+
+.modal{position:fixed;inset:0;background:rgba(31,59,58,.35);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.show{display:flex}
+.mbox{background:var(--panel);border-radius:22px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(31,59,58,.25);position:relative;animation:pop .25s ease}
+.x{position:absolute;right:12px;top:10px;width:34px;height:34px;border-radius:50%;background:var(--soft);font-size:18px;color:var(--muted)}
+.dt-head{display:flex;gap:16px}
+.dt-cv{position:relative;flex:0 0 132px;height:132px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#e6f4f1,#dceef6);display:grid;place-items:center}
+.dt-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dt-cv .ph{font-size:48px;font-weight:800;color:rgba(47,179,163,.35)}
+.dt-meta h2{font-size:20px;margin:6px 0 2px;line-height:1.25}
+.dt-ar{color:var(--muted);font-size:14px}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--muted);margin:6px 6px 0 0}
+.dt-score{margin-top:8px;font-size:13px;color:var(--muted)}
+.dt-score b{font-size:26px;color:var(--accent);margin-left:6px}
+.dt-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 6px}
+.stat{background:var(--soft);border-radius:12px;padding:8px 10px}
+.stat span{display:block;font-size:11.5px;color:var(--muted)}
+.stat b{font-size:15px}
+.radar{display:flex;justify-content:center;margin:6px 0}
+.axlbl{font-size:11px;fill:var(--muted);font-weight:600}
+.axval{font-size:11px;fill:var(--accent);font-weight:700}
+.note{font-size:12px;color:var(--muted);margin:6px 0}
+.note.warn{color:#c9822b}
+audio.pv{width:100%;height:38px;margin:10px 0 4px}
+.dt-links{display:flex;gap:14px;font-size:13px;margin-top:8px}
+.dt-own{margin-top:10px;font-size:12px;color:var(--muted)}
+
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#1f3b3a;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;box-shadow:0 8px 24px rgba(31,59,58,.3)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:28px}
+.marketlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:10px}
+.mk{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--soft);border:1.5px solid var(--line)}
+.tierlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
+.tier{padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);font-size:12.5px;color:var(--muted);line-height:1.6}
+.tier b{display:block;font-size:14px;color:var(--text)}
+.tier.cur{border-color:var(--accent);background:#fff;box-shadow:var(--shadow2)}
+.cur-tag{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--blue));color:#fff;font-size:11px;font-weight:700}
+.tabs button.dot::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--UR);margin-left:6px;vertical-align:middle}
+/* 顶部的卡包条、页面中央的抽卡舞台、底部的悬浮菜单 */
+.app{padding-bottom:120px}
+#toast{bottom:96px}
+.packstrip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.pk:first-child{margin-left:auto}
+.pk:last-child{margin-right:auto}
+.packstrip::-webkit-scrollbar{display:none}
+.pk{flex:0 0 auto;width:104px;padding:10px 8px;border-radius:16px;background:var(--panel);border:2px solid transparent;box-shadow:var(--shadow2);display:flex;flex-direction:column;align-items:center;gap:5px;transition:.15s;cursor:pointer}
+.pk:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.pk.sel{border-color:var(--accent);box-shadow:0 0 0 4px rgba(47,179,163,.12),var(--shadow)}
+.pk.empty{opacity:.6}
+.pk .pack{--w:46px}
+.pk .pk-nm{font-size:13px;font-weight:700;white-space:nowrap}
+.pk .pk-n{font-size:12px;color:var(--accent);font-weight:700}
+.pk-info{text-align:center;font-size:13px;color:var(--muted);margin:2px 0 4px}
+.pk-info b{color:var(--text)}
+.pk-info .pk-odds{margin-top:3px;font-size:12px}
+.stage{min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin:6px 0}
+.supply{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border-radius:16px;background:var(--panel);border:1.5px solid var(--line);box-shadow:var(--shadow2);max-width:460px;margin:2px auto 4px}
+.supply-ic{flex:0 0 36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;color:#fff;background:linear-gradient(135deg,#7fd8cb,#5aa9d6)}
+.supply-txt{flex:1;font-size:12.5px;color:var(--muted);line-height:1.4}
+.supply-txt b{display:block;font-size:14px;color:var(--text)}
+.supply .btn{white-space:nowrap;min-width:104px}
+.stage-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:400px;color:var(--muted);font-size:13px}
+.stage-empty .pack{--w:220px;animation:packFloat 3.2s ease-in-out infinite}
+.stage-hint{padding:5px 14px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.stage .card{width:300px;padding:12px 12px 14px;border-radius:20px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.stage .card .nm{font-size:18px;margin-top:10px}
+.stage .card .ar{font-size:14px}
+.stage .card .st{font-size:14px;margin-top:4px}
+.stage .card .rb{left:20px;top:20px;font-size:12px;padding:4px 11px}
+.stage .card.r-SR{box-shadow:0 0 0 4px rgba(138,127,224,.16),0 16px 44px rgba(138,127,224,.25)}
+.stage .card.r-SSR{box-shadow:0 0 0 4px rgba(233,162,59,.18),0 18px 50px rgba(233,162,59,.32)}
+.stage .card.r-UR{box-shadow:0 0 0 5px rgba(240,104,124,.2),0 20px 60px rgba(240,104,124,.4)}
+.playbtn{display:inline-flex;align-items:center;gap:8px;padding:9px 22px;border-radius:999px;background:#fff;border:1.5px solid var(--accent);color:var(--accent);font-weight:700;font-size:14px;box-shadow:var(--shadow2)}
+.playbtn:hover{background:var(--soft)}
+.rv-noplay{font-size:12px;color:var(--muted)}
+.mk-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gift{display:flex;gap:10px;margin-top:10px}
+.gift .search{flex:1;max-width:none;text-transform:uppercase;letter-spacing:1px;font-family:ui-monospace,Consolas,monospace}
+.dt-share{display:flex;align-items:center;gap:10px;margin-top:12px}
+.dt-share .code{font-family:ui-monospace,Consolas,monospace;font-size:15px;letter-spacing:2px;padding:6px 12px;border-radius:10px;background:var(--soft);border:1.5px dashed var(--line);user-select:all}
+.mk-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:999px;background:var(--soft);border:1.5px solid var(--line);font-size:13px}
+.mk-chip .pk-ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2))}
+.mk-chip b{color:var(--accent)}
+.dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(255,255,255,.84);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(255,255,255,.75);box-shadow:0 12px 32px rgba(47,179,163,.24),0 2px 8px rgba(31,59,58,.08);z-index:15;max-width:calc(100vw - 16px)}
+.dock button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 14px;border-radius:999px;color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap;position:relative}
+.dock button .ic{font-size:17px;line-height:1.1}
+.dock button.on{background:linear-gradient(135deg,var(--accent),var(--blue));color:#fff;box-shadow:0 6px 14px rgba(47,179,123,.3)}
+.dock button.dot::after{content:"";position:absolute;right:8px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--UR);border:2px solid #fff}
+/* 卡包外观：烫金边、锯齿封口、中间徽章 */
+.pack{position:relative;flex:0 0 auto;width:var(--w,220px);font-size:calc(var(--w,220px)/22);aspect-ratio:22/31;filter:drop-shadow(0 .7em 1.2em rgba(31,59,58,.26))}
+.pack .p-top,.pack .p-bot{position:absolute;left:0;right:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 .14em,rgba(255,255,255,0) .14em .34em),linear-gradient(180deg,var(--g2),var(--g1))}
+.pack .p-top{top:0;height:2.4em;clip-path:polygon(0 0,100% 0,100% 55%,95.455% 100%,90.909% 55%,86.364% 100%,81.818% 55%,77.273% 100%,72.727% 55%,68.182% 100%,63.636% 55%,59.091% 100%,54.545% 55%,50% 100%,45.455% 55%,40.909% 100%,36.364% 55%,31.818% 100%,27.273% 55%,22.727% 100%,18.182% 55%,13.636% 100%,9.091% 55%,4.545% 100%,0 55%)}
+.pack .p-bot{bottom:0;height:1.7em;clip-path:polygon(0 100%,100% 100%,100% 45%,95.455% 0,90.909% 45%,86.364% 0,81.818% 45%,77.273% 0,72.727% 45%,68.182% 0,63.636% 45%,59.091% 0,54.545% 45%,50% 0,45.455% 45%,40.909% 0,36.364% 45%,31.818% 0,27.273% 45%,22.727% 0,18.182% 45%,13.636% 0,9.091% 45%,4.545% 0,0 45%)}
+.pack .p-mid{position:absolute;left:0;right:0;top:1.5em;bottom:1.1em;border-radius:.5em;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8em;
+  background:radial-gradient(120% 80% at 22% 0%,rgba(255,255,255,.4),rgba(255,255,255,0) 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.11) 0 .5em,rgba(255,255,255,0) .5em 1.4em),linear-gradient(160deg,var(--g1),var(--g2));
+  box-shadow:inset 0 0 0 .16em rgba(255,255,255,.6),inset 0 0 0 .55em rgba(255,255,255,.16),inset 0 -1.2em 1.8em rgba(0,0,0,.12)}
+.pack .p-shine{position:absolute;inset:-40% -60%;background:linear-gradient(115deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 58%);transform:translateX(-60%);animation:pShine 3.4s ease-in-out infinite}
+.pack .p-emblem{position:relative;width:1.95em;height:1.95em;border-radius:50%;display:grid;place-items:center;font-size:4.3em;line-height:1;color:#fff;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.6),rgba(255,255,255,.14) 55%,rgba(255,255,255,0) 72%);box-shadow:0 0 0 .04em rgba(255,255,255,.75),0 .12em .28em rgba(0,0,0,.16);text-shadow:0 .06em .2em rgba(0,0,0,.25)}
+.pack .p-name{position:relative;font-size:2.3em;font-weight:800;color:#fff;letter-spacing:.08em;white-space:nowrap;text-shadow:0 .08em .3em rgba(0,0,0,.3)}
+.pack .p-brand{position:absolute;left:0;right:0;bottom:1.7em;text-align:center;font-size:1.05em;font-weight:800;letter-spacing:.24em;color:rgba(255,255,255,.88)}
+.pack.mini{filter:drop-shadow(0 .5em .7em rgba(31,59,58,.22))}
+.pack.mini .p-name,.pack.mini .p-brand,.pack.mini .p-shine{display:none}
+.pack.mini .p-emblem{font-size:7.5em;width:1.73em;height:1.73em;box-shadow:0 0 0 .03em rgba(255,255,255,.75)}
+@keyframes pShine{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+@keyframes packFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+/* 开包：抖动蓄力 → 撕开封口 → 卡片升起 → 按稀有度放特效 */
+.rv-scene{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
+.rv-cardwrap{position:relative;display:flex;justify-content:center}
+.rv-pack{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none}
+.rv-pack .pack{--w:min(220px,60vw)}
+.rv-fx{position:absolute;left:50%;top:50%;width:0;height:0;z-index:0;pointer-events:none;visibility:hidden}
+.rv-scene.ph-shake .rv-fx,.rv-scene.ph-fx .rv-fx{visibility:visible}
+.rv-cardwrap .card{position:relative;z-index:1}
+.rv-scene .card{animation:none;opacity:0}
+.rv-scene .rv-label,.rv-scene .playbtn,.rv-scene .rv-noplay,.rv-scene .rv-tags,.rv-scene .rv-tip{opacity:0}
+.rv-shard{position:absolute;top:1.9em;width:1.1em;height:.9em;background:var(--g2);clip-path:polygon(0 100%,50% 0,100% 100%);opacity:0}
+.rv-scene.ph-tear .rv-shard{animation:shard .6s ease-out both;animation-delay:var(--sd)}
+@keyframes shard{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--sx),var(--sy)) rotate(var(--sr))}}
+.rv-tear{position:absolute;left:-.3em;right:-.3em;top:2.2em;height:.3em;border-radius:.2em;background:#fff;box-shadow:0 0 .9em .2em #fff;opacity:0;transform:scaleX(0);transform-origin:0 50%;z-index:4}
+.rv-glow{position:absolute;left:-210px;top:-250px;width:420px;height:500px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--rc-rgb),.8),rgba(var(--rc-rgb),.3) 55%,rgba(var(--rc-rgb),0));opacity:.5}
+.rv-burst{position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(var(--rc-rgb),.85) 45%,rgba(var(--rc-rgb),0) 70%);opacity:0;z-index:2}
+.rv-ring{position:absolute;left:-150px;top:-150px;width:300px;height:300px;border-radius:50%;border:3px solid rgb(var(--rc-rgb));opacity:0}
+.rv-rays{position:absolute;left:-340px;top:-340px;width:680px;height:680px;border-radius:50%;opacity:.85;background:repeating-conic-gradient(from 0deg,rgba(var(--rc-rgb),0) 0 6deg,rgba(var(--rc-rgb),.45) 6deg 9deg,rgba(var(--rc-rgb),0) 9deg 18deg);-webkit-mask-image:radial-gradient(closest-side,#000 8%,transparent 72%);mask-image:radial-gradient(closest-side,#000 8%,transparent 72%)}
+.rv-rays.two{left:-300px;top:-300px;width:600px;height:600px;background:repeating-conic-gradient(from 9deg,rgba(var(--rc-rgb),0) 0 8deg,rgba(255,255,255,.5) 8deg 10deg,rgba(var(--rc-rgb),0) 10deg 24deg)}
+.rv-spark{position:absolute;left:-8px;top:-8px;width:16px;height:16px;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 6px rgb(var(--rc-rgb)));opacity:0}
+.rv-conf{position:absolute;left:-5px;top:-8px;width:10px;height:18px;border-radius:2px;background:var(--cc);opacity:0}
+.rv-sweep{position:absolute;inset:0;z-index:2;border-radius:20px;overflow:hidden;pointer-events:none;opacity:0}
+.rv-sweep::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(115deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 58%);transform:translateX(-70%)}
+.rv-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:12;animation:flash .55s ease-out forwards}
+.rv-dim{position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,rgba(18,40,48,0) 0,rgba(18,40,48,.2) 22%,rgba(18,40,48,.46) 80%);pointer-events:none;z-index:5;opacity:0;animation:dimIn .3s ease-out forwards,dimOut .9s ease-in 2.4s forwards}
+/* 1 蓄力：卡包抖动，背后亮起稀有度颜色的光 */
+.rv-scene.ph-shake .rv-pack{animation:pShake .42s linear}
+.rv-scene.r-SSR.ph-shake .rv-pack{animation-duration:.64s}
+.rv-scene.r-UR.ph-shake .rv-pack{animation-duration:.92s}
+.rv-scene.ph-shake .rv-glow{animation:glowIn .42s ease-out forwards}
+.rv-scene.r-SSR.ph-shake .rv-glow{animation-duration:.64s}
+.rv-scene.r-UR.ph-shake .rv-glow{animation-duration:.92s}
+/* 2 撕开：一道光划过封口，封口条被掀起 */
+.rv-scene.ph-tear .rv-tear{animation:tearMove .33s linear forwards}
+.rv-scene.ph-tear .rv-pack .p-top{transform-origin:100% 100%;animation:pPeel .33s ease-in forwards}
+/* 3 打开：封口条飞走，卡包落下，卡片升起 */
+.rv-scene.ph-open .rv-pack .p-top{animation:pFly .5s ease-in forwards}
+.rv-scene.ph-open .rv-pack{animation:pFall .5s cubic-bezier(.6,0,.9,.5) .14s forwards}
+.rv-scene.ph-open .rv-burst{animation:burst .55s ease-out forwards}
+.rv-scene.ph-open .card{animation:cardRise .6s cubic-bezier(.2,1.35,.4,1) .12s forwards}
+/* 4 落定：按稀有度放特效，说明文字依次出现 */
+.rv-scene.ph-fx .rv-glow{animation:glowSettle .8s ease-out forwards}
+.rv-scene.r-SSR.ph-fx .rv-glow,.rv-scene.r-UR.ph-fx .rv-glow{animation:glowSettle .8s ease-out forwards,glowPulse 2.6s ease-in-out .8s infinite}
+.rv-scene.ph-fx .rv-ring{animation:ring 1s ease-out both}
+.rv-scene.ph-fx .rv-rays{animation:raysIn 1s ease-out both,spin 14s linear 1s infinite}
+.rv-scene.ph-fx .rv-rays.two{animation:raysIn 1s ease-out both,spin 22s linear 1s infinite reverse}
+.rv-scene.ph-fx .rv-spark{animation:spark 1.1s ease-out both}
+.rv-scene.ph-fx .rv-conf{animation:conf 1.5s cubic-bezier(.2,.7,.4,1) both}
+.rv-scene.ph-fx .rv-sweep{opacity:1}
+.rv-scene.ph-fx .rv-sweep::after{animation:sweep .7s ease-in-out .05s}
+.rv-scene.r-UR.ph-fx .rv-sweep::after{animation:sweep .7s ease-in-out .05s,sweep .7s ease-in-out 1s}
+.rv-scene.r-UR.ph-fx .rv-cardwrap{animation:rvShake .5s ease-out}
+.rv-scene.ph-fx .rv-label{animation:fadeUp .4s ease-out both}
+.rv-scene.ph-fx .playbtn,.rv-scene.ph-fx .rv-noplay{animation:fadeUp .4s ease-out .12s both}
+.rv-scene.ph-fx .rv-tags{animation:fadeUp .4s ease-out .22s both}
+.rv-scene.ph-fx .rv-tip{animation:fadeUp .4s ease-out .32s both}
+@keyframes pShake{0%,100%{transform:translate(-50%,-50%) rotate(0) scale(1.03)}15%{transform:translate(calc(-50% - 6px),calc(-50% + 2px)) rotate(-5deg) scale(1.06)}30%{transform:translate(calc(-50% + 6px),calc(-50% - 2px)) rotate(5deg) scale(1.06)}45%{transform:translate(calc(-50% - 5px),-50%) rotate(-6deg) scale(1.08)}60%{transform:translate(calc(-50% + 5px),-50%) rotate(6deg) scale(1.08)}75%{transform:translate(calc(-50% - 3px),-50%) rotate(-4deg) scale(1.1)}90%{transform:translate(calc(-50% + 3px),-50%) rotate(4deg) scale(1.1)}}
+@keyframes glowIn{0%{opacity:0;transform:scale(.5)}100%{opacity:.9;transform:scale(1)}}
+@keyframes glowSettle{0%{opacity:.9;transform:scale(1)}100%{opacity:.5;transform:scale(1)}}
+@keyframes glowPulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:.78;transform:scale(1.08)}}
+@keyframes tearMove{0%{opacity:1;transform:scaleX(0)}100%{opacity:1;transform:scaleX(1)}}
+@keyframes pPeel{0%{transform:none}100%{transform:rotate(-10deg) translateY(-.35em)}}
+@keyframes pFly{0%{transform:rotate(-10deg) translateY(-.35em);opacity:1}100%{transform:translate(-4em,-10em) rotate(-42deg);opacity:0}}
+@keyframes pFall{0%{transform:translate(-50%,-50%) rotate(0);opacity:1}100%{transform:translate(-50%,calc(-50% + 130px)) rotate(9deg) scale(.92);opacity:0}}
+@keyframes burst{0%{transform:scale(.3);opacity:1}100%{transform:scale(8);opacity:0}}
+@keyframes cardRise{0%{opacity:0;transform:translateY(90px) scale(.5)}55%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes ring{0%{transform:scale(.35);opacity:.95}100%{transform:scale(2.7);opacity:0}}
+@keyframes raysIn{0%{opacity:0;transform:rotate(0) scale(.4)}100%{opacity:.85;transform:rotate(72deg) scale(1)}}
+@keyframes spark{0%{transform:translate(0,0) scale(0) rotate(0);opacity:1}55%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(var(--s)) rotate(160deg);opacity:0}}
+@keyframes conf{0%{transform:translate(0,0) rotate(0);opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+@keyframes flash{0%{opacity:var(--fo,.3)}100%{opacity:0}}
+@keyframes dimIn{0%{opacity:0}100%{opacity:1}}
+@keyframes dimOut{0%{opacity:1}100%{opacity:0}}
+@keyframes sweep{0%{transform:translateX(-70%)}100%{transform:translateX(70%)}}
+@keyframes rvShake{0%,100%{transform:none}15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-5px,-2px)}60%{transform:translate(4px,3px)}80%{transform:translate(-2px,1px)}}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+@media (max-width:560px){
+  .stage .card{width:min(300px,78vw)}
+  .rv-fx{transform:scale(.62)}
+  .stage-empty .pack{--w:min(220px,60vw)}
+  .dock button{padding:6px 10px}
+  .vol{position:static;justify-content:center;margin-top:8px}
+  .brand{font-size:24px}
+  .dt-stats{grid-template-columns:repeat(2,1fr)}
+  .dt-head{flex-direction:column}
+  .dt-cv{flex-basis:auto;width:140px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+}
+</style>
+<style>
+body{background:#eef7f5 url(gacha-bg.jpg) center / cover fixed no-repeat}
+.app{padding-top:10px}
+.brand{font-size:26px}
+.tabsub{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}
+.fastrow{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.fastrow input{accent-color:var(--accent);width:16px;height:16px}
+.openbox{display:flex;flex-direction:column;align-items:center;gap:10px}
+.openbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.stage-msg{max-width:340px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7;padding:26px 18px;border-radius:18px;background:rgba(255,255,255,.85);border:1.5px solid var(--line)}
+.stage-msg b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+.ten{width:100%;max-width:760px}
+.ten .grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.stage .ten .card{width:auto;padding:9px 9px 11px;border-radius:16px;animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+.stage .ten .card .nm{font-size:13px;margin-top:7px}
+.stage .ten .card .ar{font-size:12px}
+.stage .ten .card .st{font-size:11.5px;margin-top:2px}
+.stage .ten .card .rb{left:14px;top:14px;font-size:11px;padding:3px 9px}
+.ct.new{background:#f0687c;color:#fff}
+.dt-btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.pk-nm{font-size:12.5px}
+.rv-scene.fast .card{opacity:1;animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+.rv-scene.fast .rv-label,.rv-scene.fast .playbtn,.rv-scene.fast .rv-tags,.rv-scene.fast .rv-tip{opacity:1}
+@media (max-width:560px){.ten .grid{grid-template-columns:repeat(3,1fr)}}
+/* 手機上讓卡片與按鈕同屏，連抽時不用一直捲動 */
+.stage{min-height:340px;margin-top:10px}
+.stage .card{width:min(220px,58vw);padding:10px 10px 12px}
+.stage .card .nm{font-size:16px;margin-top:8px}
+.stage .card .ar{font-size:13px}
+.stage .card .st{font-size:13px}
+.stage-empty{min-height:320px;gap:12px}
+.stage .card .cv{aspect-ratio:16/10}
+.stage .ten .card .cv{aspect-ratio:1/1}
+.stage-empty .pack{--w:min(170px,48vw)}
+.rv-pack .pack{--w:min(170px,48vw)}
+.rv-tip{display:none}
+.ten .grid{grid-template-columns:repeat(3,1fr);gap:8px}
+.stage .ten .card{padding:6px 6px 8px;border-radius:12px}
+.stage .ten .card .nm{font-size:12px;margin-top:5px}
+.stage .ten .card .ar{font-size:11px}
+.stage .ten .card .st{font-size:10.5px}
+.stage .ten .card .rb{left:10px;top:10px;font-size:10px;padding:2px 7px}
+.stage .ten .card .ct{right:10px;top:10px;font-size:10px}
+
+@media (max-width:560px){
+  .vol{position:absolute;right:0;top:0;margin:0}
+  .vol input[type=range]{width:56px}
+  .mute{width:34px;height:34px}
+  .top{margin:2px 0 6px}
+  .lvbar{margin-top:4px}
+  .lvbar .bar{width:140px}
+  .pk{width:84px;padding:7px 6px}
+  .pk .pack{--w:34px}
+  .pk-info{margin:0 0 2px;font-size:12.5px}
+  .app{padding-top:6px}
+}
+.openbox{margin-top:6px}
+@media (min-width:700px){.ten .grid{grid-template-columns:repeat(5,1fr)}}
+@media (max-width:560px){.stage .card{width:min(220px,58vw)}.stage .ten .card{width:auto}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">抽歌卡<small>從你的曲庫裡抽</small></div>
+    <div class="tag" id="tag"></div>
+    <div class="lvbar"><span id="lv">Lv.1</span><div class="bar"><i id="lvbar"></i></div><span id="lvxp"></span></div>
+    <div class="vol">
+      <input type="range" id="volRange" min="0" max="100" step="5" value="50" aria-label="音量" title="音量 50%">
+      <button class="mute" id="muteBtn" aria-label="音效開關" title="音效開關">🔊</button>
+    </div>
+  </header>
+
+  <section class="view on" id="v-packs">
+    <div class="packstrip" id="packstrip"></div>
+    <div class="pk-info" id="pkInfo"></div>
+    <div class="openbox">
+      <div class="openbtns">
+        <button class="btn" id="openBtn">開包</button>
+        <button class="btn ghost" id="tenBtn">十連抽</button>
+      </div>
+      <label class="fastrow"><input type="checkbox" id="fastChk">快速模式（跳過開包動畫）</label>
+    </div>
+    <div class="stage" id="stage"></div>
+  </section>
+
+  <section class="view" id="v-dex">
+    <div class="filters">
+      <input class="search" id="q" type="search" placeholder="搜尋歌名 / 歌手 / 作品">
+      <select id="fr"><option value="">全部稀有度</option><option>UR</option><option>SSR</option><option>SR</option><option>R</option><option>N</option></select>
+      <select id="fc"><option value="">全部分類</option></select>
+      <select id="fo"><option value="rarity">按稀有度</option><option value="recent">按最新收錄</option><option value="owned">已收錄優先</option><option value="song">按歌名</option><option value="artist">按歌手</option></select>
+      <span class="sub" id="dexcount"></span>
+      <span class="dexstats" id="dexstats"></span>
+    </div>
+    <div class="grid" id="dexgrid"></div>
+  </section>
+
+  <section class="view" id="v-trophies"><div class="trophies" id="trophygrid"></div></section>
+
+  <section class="view" id="v-about"><div class="panel about" id="about"></div></section>
+
+  <nav class="dock" id="tabs">
+    <button data-tab="packs" class="on"><span class="ic">♪</span>開包</button>
+    <button data-tab="dex"><span class="ic">▦</span>圖鑑</button>
+    <button data-tab="trophies"><span class="ic">★</span>獎盃</button>
+    <button data-tab="about"><span class="ic">ℹ</span>關於</button>
+  </nav>
+</div>
+
+<div class="modal" id="modal"><div class="mbox"><button class="x" id="x" aria-label="關閉">×</button><div id="mbody"></div></div></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var RAR = ["N","R","SR","SSR","UR"];
+var RARNAME = {N:"普通",R:"稀有",SR:"史詩",SSR:"傳說",UR:"傳奇"};
+var RCOLOR = {N:"#8fa9a6",R:"#4f9bd9",SR:"#8a7fe0",SSR:"#e9a23b",UR:"#f0687c"};
+var RCRGB = {N:"143,169,166",R:"79,155,217",SR:"138,127,224",SSR:"233,162,59",UR:"240,104,124"};
+var XP = {N:5,R:12,SR:30,SSR:90,UR:320};
+var KEY = "setlist-gacha-v1";
+var BASE = {N:0.50,R:0.28,SR:0.14,SSR:0.06,UR:0.02};   // 每次抽取的基礎機率
+var PITY_SSR = 30, PITY_UR = 100;                        // 保底：連續幾抽沒出就必出
+var FLAVOR = {
+  N:["日常會唱的一首","隨手就能點的歌","歌單裡的路人甲"],
+  R:["練習時的常客","熟到不用看歌詞","順口的一首"],
+  SR:["唱起來很有感覺","直播裡的人氣歌","耳機裡的常客"],
+  SSR:["前奏一響全場安靜","壓軸候補","無數次的單曲循環"],
+  UR:["刻進 DNA 的旋律","就是這首","前奏一響就是青春"]
+};
+var PACKSTYLE = {
+  all:{icon:"♪",c1:"#7fd8cb",c2:"#5aa9d6"},
+  fav:{icon:"★",c1:"#f3d27a",c2:"#e9a23b"},
+  "J-POP":{icon:"J",c1:"#f6b66a",c2:"#f0687c"},
+  "アニメ・声優":{icon:"ア",c1:"#b9a6f2",c2:"#8a7fe0"},
+  "ボカロ":{icon:"ボ",c1:"#9fb2ee",c2:"#6f7fd6"},
+  "VTuberオリ曲":{icon:"V",c1:"#ffd98a",c2:"#f6a95c"},
+  "其他":{icon:"他",c1:"#c3d3d0",c2:"#8fa9a6"}
+};
+var CATORDER = ["J-POP","アニメ・声優","ボカロ","VTuberオリ曲","其他"];
+
+var POOL = [], CARD = {}, PACKS = {all:{name:"全部歌曲",short:"全部",icon:"♪",c1:"#7fd8cb",c2:"#5aa9d6",desc:"曲庫裡的每一首",pool:[]}};
+
+/* ---------- 工具 ---------- */
+function $(s, el){ return (el || document).querySelector(s); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(m){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]; }); }
+function toast(msg){ var t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t.__t); t.__t = setTimeout(function(){ t.classList.remove("show"); }, 2200); }
+function lc(s){ return String(s || "").normalize("NFKC").toLowerCase(); }
+function nk(s){
+  s = lc(s);
+  var s2 = s.replace(/[\(\[（【「『<].*?[\)\]）】」』>]/g, "");
+  if(s2.replace(/[^\p{L}\p{N}]/gu, "")) s = s2;
+  return s.replace(/[^\p{L}\p{N}]/gu, "");
+}
+function hash01(str){
+  var h = 2166136261;
+  for(var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  h >>>= 0; h ^= h >>> 16; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489909) >>> 0; h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+// 稀有度由歌曲本身固定決定（同一首永遠同稀有度，新增歌曲不會影響其他歌）：UR 2% / SSR 8% / SR 20% / R 30% / N 40%
+function rarityOf(x){ return x < 0.02 ? "UR" : x < 0.10 ? "SSR" : x < 0.30 ? "SR" : x < 0.60 ? "R" : "N"; }
+function fmtDur(ms){ if(!ms) return ""; var s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
+function seeded(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- 讀取曲庫（與曲庫 App 共用 IndexedDB: SetlistMusicDB） ---------- */
+function readSongs(){
+  return new Promise(function(ok){
+    var req;
+    try{ req = indexedDB.open("SetlistMusicDB"); }catch(e){ return ok([]); }
+    // 資料庫不存在時不要替它建出空殼（會害曲庫 App 之後建不出資料表）
+    req.onupgradeneeded = function(e){ try{ e.target.transaction.abort(); }catch(x){} };
+    req.onerror = function(){ ok([]); };
+    req.onsuccess = function(){
+      var db = req.result;
+      if(!db.objectStoreNames.contains("songs")){ db.close(); return ok([]); }
+      var r;
+      try{ r = db.transaction("songs", "readonly").objectStore("songs").getAll(); }catch(e){ db.close(); return ok([]); }
+      r.onsuccess = function(){ db.close(); ok(r.result || []); };
+      r.onerror = function(){ db.close(); ok([]); };
+    };
+  });
+}
+function buildData(list){
+  var seen = {}, out = [];
+  list.forEach(function(s){
+    var t = String(s.song || "").trim();
+    if(!t) return;
+    var key = (nk(t) || lc(t)) + "|" + nk(s.artist);
+    if(seen[key]) return;
+    seen[key] = 1;
+    var yid = s.youtube_id || "";
+    var y = parseFloat(s.year);
+    out.push({
+      id:key, t:t, a:String(s.artist || "").trim(), r:rarityOf(hash01(key)),
+      cat:s.category || "其他", yr:y > 0 ? Math.round(y) : 0, work:String(s.work || "").trim(),
+      album:String(s.album || "").trim(), remarks:String(s.remarks || "").trim(), url:String(s.url || "").trim(),
+      img:yid ? "https://i.ytimg.com/vi/" + yid + "/mqdefault.jpg" : "", fav:!!s.is_favorite, dur:s.duration_ms || 0
+    });
+  });
+  POOL = out; CARD = {};
+  out.forEach(function(c){ CARD[c.id] = c; });
+  var P = {all:{name:"全部歌曲",short:"全部",icon:"♪",c1:"#7fd8cb",c2:"#5aa9d6",desc:"曲庫裡的每一首（" + out.length + " 首）",pool:out.map(function(c){ return c.id; })}};
+  var favs = out.filter(function(c){ return c.fav; });
+  if(favs.length) P.fav = {name:"收藏包",short:"收藏",icon:"★",c1:PACKSTYLE.fav.c1,c2:PACKSTYLE.fav.c2,desc:"只出你標了星號的歌（" + favs.length + " 首）",pool:favs.map(function(c){ return c.id; })};
+  var cats = {};
+  out.forEach(function(c){ (cats[c.cat] = cats[c.cat] || []).push(c.id); });
+  var names = Object.keys(cats).sort(function(a, b){
+    var ia = CATORDER.indexOf(a), ib = CATORDER.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  names.forEach(function(n){
+    var st = PACKSTYLE[n] || {icon:n.charAt(0) || "?", c1:"#c3d3d0", c2:"#8fa9a6"};
+    P["cat:" + n] = {name:n + "包", short:({"VTuberオリ曲":"VTuber","アニメ・声優":"アニメ"}[n] || (n.length > 6 ? n.slice(0, 6) : n)), icon:st.icon, c1:st.c1, c2:st.c2, desc:"只出「" + n + "」分類（" + cats[n].length + " 首）", pool:cats[n]};
+  });
+  PACKS = P;
+}
+
+/* ---------- 存檔 ---------- */
+function defState(){ return {col:{}, xp:0, lv:1, pSSR:0, pUR:0, best:0, opened:0, trophies:{}, cur:"all", mute:false, vol:0.5, seq:0, gotAt:{}, fast:false}; }
+function load(){
+  try{
+    var s = JSON.parse(localStorage.getItem(KEY));
+    if(s && s.col){
+      var d = defState();
+      Object.keys(d).forEach(function(k){ if(s[k] == null) s[k] = d[k]; });
+      return s;
+    }
+  }catch(e){}
+  return defState();
+}
+var S = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+function ownedCount(fn){ var n = 0; POOL.forEach(function(c){ if(S.col[c.id] && (!fn || fn(c))) n++; }); return n; }
+function acquire(id){ var isNew = !S.col[id]; S.col[id] = (S.col[id] || 0) + 1; S.seq++; S.gotAt[id] = S.seq; return isNew; }
+function xpNeed(lv){ return 80 + 40 * (lv - 1); }
+function addXp(n){
+  S.xp += n;
+  while(S.xp >= xpNeed(S.lv)){ S.xp -= xpNeed(S.lv); S.lv++; toast("升到 Lv." + S.lv); }
+}
+
+/* ---------- 音效（Web Audio 合成） ---------- */
+var AC = null, master = null;
+function actx(){
+  if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; } }
+  if(AC && !master){ try{ master = AC.createGain(); master.gain.value = S.vol; master.connect(AC.destination); }catch(e){ master = null; } }
+  if(AC && AC.state === "suspended"){ try{ AC.resume(); }catch(e){} }
+  return AC;
+}
+function tone(freq, t0, dur, type, vol, slideTo){
+  var c = actx(); if(!c) return;
+  try{
+    var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master || c.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  }catch(e){}
+}
+function noise(t0, dur, vol, hp){
+  var c = actx(); if(!c) return;
+  try{
+    var n = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for(var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    var src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; f.type = "highpass"; f.frequency.value = hp || 1200; g.gain.value = vol || 0.12;
+    src.connect(f); f.connect(g); g.connect(master || c.destination);
+    src.start(c.currentTime + t0);
+  }catch(e){}
+}
+function sfx(name, tier){
+  if(S.mute || !(S.vol > 0)) return;
+  if(name === "click"){ tone(660, 0, 0.06, "triangle", 0.08); }
+  else if(name === "empty"){ tone(180, 0, 0.12, "square", 0.05); tone(140, 0.1, 0.16, "square", 0.05); }
+  else if(name === "open"){ noise(0, 0.4, 0.12, 800); tone(220, 0, 0.42, "sawtooth", 0.045, 880); }
+  else if(name === "tear"){ noise(0, 0.2, 0.2, 2600); noise(0.06, 0.16, 0.12, 5200); }
+  else if(name === "reveal"){
+    if(tier <= 0){ tone(520, 0, 0.1, "sine", 0.12); }
+    else if(tier === 1){ tone(587, 0, 0.11, "triangle", 0.14); tone(784, 0.09, 0.15, "triangle", 0.14); }
+    else if(tier === 2){ [523, 659, 784, 1047].forEach(function(f, i){ tone(f, i * 0.07, 0.24, "triangle", 0.14); }); }
+    else if(tier === 3){
+      tone(131, 0, 0.6, "sine", 0.2);
+      [523, 659, 784, 988, 1319].forEach(function(f, i){ tone(f, i * 0.06, 0.5, "triangle", 0.13); });
+      noise(0.1, 0.5, 0.05, 4000);
+    } else {
+      tone(98, 0, 1.0, "sine", 0.25); tone(196, 0, 1.0, "triangle", 0.12);
+      [523, 659, 784, 1047, 1319, 1568, 2093].forEach(function(f, i){
+        tone(f, 0.05 + i * 0.07, 0.85, "triangle", 0.13); tone(f * 2, 0.05 + i * 0.07, 0.5, "sine", 0.05);
+      });
+      noise(0.15, 0.9, 0.07, 5000);
+    }
+  }
+  else if(name === "trophy"){ tone(880, 0, 0.1, "sine", 0.12); tone(1175, 0.09, 0.1, "sine", 0.12); tone(1568, 0.18, 0.26, "sine", 0.12); }
+  else if(name === "level"){ tone(440, 0, 0.1, "triangle", 0.12); tone(660, 0.08, 0.1, "triangle", 0.12); tone(880, 0.16, 0.22, "triangle", 0.12); }
+}
+function renderMute(){ $("#muteBtn").textContent = (S.mute || !(S.vol > 0)) ? "🔇" : "🔊"; }
+function applyVol(){ if(master){ try{ master.gain.value = S.vol; }catch(e){} } renderMute(); }
+function renderVol(){
+  var r = $("#volRange");
+  r.value = Math.round(S.vol * 100);
+  r.title = "音量 " + Math.round(S.vol * 100) + "%";
+  applyVol();
+}
+
+/* ---------- 卡包外觀與開包特效 ---------- */
+function packHTML(k, mini){
+  var pk = PACKS[k];
+  return '<div class="pack' + (mini ? " mini" : "") + '" style="--g1:' + pk.c1 + ';--g2:' + pk.c2 + '">' +
+    '<div class="p-mid"><div class="p-shine"></div><div class="p-emblem">' + esc(pk.icon) + '</div><div class="p-name">' + esc(pk.name) + '</div>' +
+    '<div class="p-brand">SETLIST</div></div><div class="p-top"></div><div class="p-bot"></div></div>';
+}
+function shardsHTML(){
+  var rnd = seeded(4111), h = "";
+  for(var i = 0; i < 9; i++){
+    h += '<div class="rv-shard" style="left:' + (6 + i * 10.5).toFixed(1) + '%;--sx:' + ((rnd() - 0.5) * 7).toFixed(1) + 'em;--sy:-' + (3 + rnd() * 5).toFixed(1) + 'em;--sr:' + Math.round((rnd() - 0.5) * 520) + 'deg;--sd:' + (i * 0.012).toFixed(3) + 's"></div>';
+  }
+  return h;
+}
+function fxHTML(tier){
+  var h = '<div class="rv-glow"></div>';
+  if(tier < 1) return h;
+  var rnd = seeded(977 + tier * 31), n = [0, 0, 12, 22, 36][tier], i;
+  if(tier >= 3) h += '<div class="rv-rays"></div>';
+  if(tier >= 4) h += '<div class="rv-rays two"></div>';
+  for(i = 0; i < tier; i++) h += '<div class="rv-ring" style="animation-delay:' + (i * 0.16).toFixed(2) + 's"></div>';
+  for(i = 0; i < n; i++){
+    var a = rnd() * 6.2832, d = 150 + rnd() * 200, s = 0.6 + rnd() * 1.2;
+    h += '<div class="rv-spark" style="--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d) + 'px;--s:' + s.toFixed(2) + ';animation-delay:' + (rnd() * 0.35).toFixed(2) + 's"></div>';
+  }
+  if(tier >= 4){
+    var cols = ["#ffd66b", "#7ff5e6", "#ff8fa3", "#ffffff", "#b9a8ff"];
+    for(i = 0; i < 30; i++){
+      var b = rnd() * 6.2832, e = 170 + rnd() * 250;
+      h += '<div class="rv-conf" style="--cc:' + cols[i % cols.length] + ';--dx:' + Math.round(Math.cos(b) * e) + 'px;--dy:' + Math.round(Math.sin(b) * e + 70) + 'px;--rot:' + Math.round(rnd() * 720) + 'deg;animation-delay:' + (rnd() * 0.3).toFixed(2) + 's"></div>';
+    }
+  }
+  return h + '<div class="rv-burst"></div>';
+}
+
+/* ---------- 機率與抽卡 ---------- */
+function oddsFor(k){
+  var lvB = Math.min(1.6, 1 + (S.lv - 1) * 0.04);
+  var v = {N:BASE.N, R:BASE.R, SR:BASE.SR * lvB, SSR:BASE.SSR * lvB, UR:BASE.UR * lvB};
+  var tot = 0; RAR.forEach(function(r){ tot += v[r]; });
+  RAR.forEach(function(r){ v[r] /= tot; });
+  // 這個池子裡沒有的稀有度：把機率按比例分給池內存在的檔位
+  var has = {}; PACKS[k].pool.forEach(function(id){ has[CARD[id].r] = 1; });
+  var avail = RAR.filter(function(r){ return has[r] && v[r] > 0; });
+  if(avail.length && avail.length < RAR.length){
+    var sum = avail.reduce(function(a, r){ return a + v[r]; }, 0);
+    RAR.forEach(function(r){ v[r] = has[r] ? v[r] / sum : 0; });
+  }
+  if(S.pSSR >= PITY_SSR - 1){ v.SSR += v.N + v.R; v.N = 0; v.R = 0; }
+  if(S.pUR >= PITY_UR - 1){ v.UR = v.N + v.R + v.SR + v.SSR + v.UR; v.N = v.R = v.SR = v.SSR = 0; }
+  return v;
+}
+function rollRarity(k){
+  var o = oddsFor(k), x = Math.random();
+  for(var i = 0; i < RAR.length; i++){ x -= o[RAR[i]]; if(x < 0) return RAR[i]; }
+  return "N";
+}
+function roll(k){
+  var pool = PACKS[k].pool, r = rollRarity(k), ri = RAR.indexOf(r);
+  var cand = pool.filter(function(id){ return CARD[id].r === r; });
+  while(!cand.length && ri > 0){ ri--; cand = pool.filter(function(id){ return CARD[id].r === RAR[ri]; }); }
+  if(!cand.length) cand = pool;
+  // 未收錄權重 ×5；重複越多越難再抽到
+  var w = cand.map(function(id){
+    var n = S.col[id] || 0;
+    return n === 0 ? 5 : (n === 1 ? 0.5 : (n === 2 ? 0.2 : 0.2 * Math.pow(0.6, n - 2)));
+  });
+  var tot = w.reduce(function(a, b){ return a + b; }, 0), x = Math.random() * tot;
+  for(var i = 0; i < cand.length; i++){ x -= w[i]; if(x <= 0) return {id:cand[i], rolled:r}; }
+  return {id:cand[cand.length - 1], rolled:r};
+}
+function afterRoll(rolled, actual){
+  if(RAR.indexOf(actual) >= RAR.indexOf(rolled)){
+    if(actual === "UR"){ S.pUR = 0; S.pSSR = 0; }
+    else if(actual === "SSR"){ S.pSSR = 0; S.pUR++; }
+    else { S.pSSR++; S.pUR++; }
+  }
+  if(RAR.indexOf(actual) > S.best) S.best = RAR.indexOf(actual);
+}
+// 抽一張並結算（收錄、保底、經驗）
+function drawOne(k){
+  var res = roll(k), c = CARD[res.id];
+  var isNew = acquire(c.id);
+  S.opened++;
+  afterRoll(res.rolled, c.r);
+  addXp(XP[c.r]);
+  return {card:c, rolled:res.rolled, isNew:isNew};
+}
+
+var busy = false, stageCard = null;
+function openSong(c){
+  var u = c.url || ("https://www.youtube.com/results?search_query=" + encodeURIComponent([c.t, c.a].filter(Boolean).join(" ")));
+  openUrl(u);
+}
+function openUrl(u){
+  if(window.parent && window.parent !== window){ try{ window.parent.postMessage({t:"open-url", u:u}, location.origin); return; }catch(e){} }
+  window.open(u, "_blank", "noopener");
+}
+function emptyMsg(){
+  return '<div class="stage-msg"><b>曲庫還是空的</b>先到「管理」新增或匯入歌曲，回來就能抽了。</div>';
+}
+function renderStageEmpty(){
+  if(!POOL.length){ $("#stage").innerHTML = emptyMsg(); return; }
+  $("#stage").innerHTML = '<div class="stage-empty">' + packHTML(S.cur, false) + '<div class="stage-hint">點下面的按鈕開包，次數不限</div></div>';
+}
+var OPEN_MS = [[420, 330, 430], [420, 330, 430], [460, 330, 450], [640, 340, 480], [920, 360, 520]];
+function openPack(){
+  if(busy) return;
+  if(!POOL.length){ toast("曲庫是空的"); sfx("empty"); return; }
+  busy = true;
+  var k = S.cur, pk = PACKS[k];
+  var lvBefore = S.lv, d = drawOne(k), c = d.card;
+  var got = checkTrophies();
+  stageCard = c;
+  save();
+  renderHeader(); renderPacks(); renderDex(); renderTrophies();
+  var el = $("#stage"), tier = RAR.indexOf(c.r), fast = !!S.fast;
+  var pool = FLAVOR[c.r];
+  el.innerHTML = '<div class="rv-scene' + (fast ? " fast" : "") + ' r-' + c.r + '" style="--rc:' + RCOLOR[c.r] + ';--rc-rgb:' + RCRGB[c.r] + '">' +
+    '<div class="rv-label">' + (d.isNew ? "NEW · " : "") + (d.rolled !== c.r ? "池內沒有 " + d.rolled + "，降為 " + c.r + " · " : "") + esc(pool[Math.floor(Math.random() * pool.length)]) + '</div>' +
+    '<div class="rv-cardwrap"><div class="rv-fx">' + fxHTML(tier) + '</div>' + (fast ? "" : '<div class="rv-pack" style="--g1:' + pk.c1 + ';--g2:' + pk.c2 + '">' + packHTML(k, false) + '<div class="rv-tear"></div>' + shardsHTML() + '</div>') +
+    cardHTML(c, true) + '<div class="rv-sweep"></div></div>' +
+    '<button class="playbtn" id="playBtn" data-play="' + esc(c.id) + '"><span class="ico">▶</span>開啟播放</button>' +
+    '<div class="rv-tags">' + tags(c) + '</div><div class="rv-tip">點擊卡片查看詳情</div></div>';
+  var scene = el.firstChild, oldDim = $("#rvDim");
+  if(oldDim) oldDim.remove();
+  function done(){
+    scene.classList.add("ph-fx");
+    sfx("reveal", tier);
+    if(S.lv > lvBefore) setTimeout(function(){ sfx("level"); }, 350);
+    if(got) setTimeout(function(){ sfx("trophy"); }, 700);
+    busy = false;
+  }
+  function pageFx(){
+    if(tier < 3 || fast) return;
+    var dim = document.createElement("div"), fl = document.createElement("div");
+    dim.id = "rvDim"; dim.className = "rv-dim";
+    fl.className = "rv-flash"; fl.style.setProperty("--fo", tier >= 4 ? 0.6 : 0.32);
+    document.body.appendChild(dim); document.body.appendChild(fl);
+    setTimeout(function(){ if(fl.parentNode) fl.parentNode.removeChild(fl); }, 700);
+    setTimeout(function(){ if(dim.parentNode) dim.parentNode.removeChild(dim); }, 3400);
+  }
+  if(fast){ setTimeout(done, 60); return; }
+  var t = OPEN_MS[tier];
+  sfx("open");
+  scene.classList.add("ph-shake");
+  setTimeout(function(){ scene.classList.add("ph-tear"); sfx("tear"); }, t[0]);
+  setTimeout(function(){ scene.classList.add("ph-open"); pageFx(); }, t[0] + t[1]);
+  setTimeout(done, t[0] + t[1] + t[2]);
+}
+function openTen(){
+  if(busy) return;
+  if(!POOL.length){ toast("曲庫是空的"); sfx("empty"); return; }
+  busy = true;
+  var k = S.cur, lvBefore = S.lv, res = [], best = 0, i;
+  for(i = 0; i < 10; i++){
+    var d = drawOne(k); res.push(d);
+    if(RAR.indexOf(d.card.r) > best) best = RAR.indexOf(d.card.r);
+  }
+  var got = checkTrophies();
+  stageCard = {ten:true};
+  save();
+  renderHeader(); renderPacks(); renderDex(); renderTrophies();
+  var oldDim = $("#rvDim"); if(oldDim) oldDim.remove();
+  var news = res.filter(function(d){ return d.isNew; }).length;
+  $("#stage").innerHTML = '<div class="ten"><div class="rv-label" style="text-align:center">十連抽 · 最高 ' + RAR[best] + ' · 新收錄 ' + news + ' 首</div><div class="grid">' +
+    res.map(function(d){ return cardHTML(d.card, true, d.isNew); }).join("") + '</div></div>';
+  sfx("open");
+  setTimeout(function(){
+    sfx("reveal", best);
+    if(S.lv > lvBefore) setTimeout(function(){ sfx("level"); }, 350);
+    if(got) setTimeout(function(){ sfx("trophy"); }, 700);
+    busy = false;
+  }, 250);
+}
+
+/* ---------- 渲染 ---------- */
+function statLine(c){ return esc(c.cat) + (c.yr ? " · " + c.yr : ""); }
+function cardHTML(c, owned, isNew){
+  var n = S.col[c.id] || 0;
+  var img = owned && c.img ? '<img loading="lazy" src="' + esc(c.img) + '" alt="" onerror="this.remove()">' : '';
+  var ph = owned ? esc(c.t.charAt(0)) : "?";
+  return '<div class="card r-' + c.r + (owned ? "" : " locked") + '"' + (owned ? ' data-id="' + esc(c.id) + '"' : "") + '>' +
+    '<div class="cv">' + img + '<span class="ph">' + ph + '</span></div>' +
+    '<span class="rb">' + c.r + '</span>' + (isNew ? '<span class="ct new">NEW</span>' : (n > 1 ? '<span class="ct">×' + n + '</span>' : "")) +
+    '<div class="nm">' + (owned ? esc(c.t) : "？？？") + '</div>' +
+    '<div class="ar">' + (owned ? esc(c.a || "（無歌手）") : "未收錄") + '</div>' +
+    (owned ? '<div class="st">' + statLine(c) + '</div>' : "") + '</div>';
+}
+function tags(c){
+  var t = [RARNAME[c.r], c.cat];
+  if(c.yr) t.push(c.yr + " 年");
+  if(c.work) t.push(c.work.length > 16 ? c.work.slice(0, 16) + "…" : c.work);
+  if(c.fav) t.push("★ 收藏");
+  return t.map(function(x){ return '<span class="chip">' + esc(x) + '</span>'; }).join("");
+}
+function renderHeader(){
+  var need = xpNeed(S.lv);
+  $("#lv").textContent = "Lv." + S.lv;
+  $("#lvbar").style.width = Math.min(100, S.xp / need * 100) + "%";
+  $("#lvxp").textContent = S.xp + " / " + need;
+  $("#tag").textContent = "曲庫共 " + POOL.length + " 首 · 已收錄 " + ownedCount() + " / " + POOL.length;
+}
+function oddsText(k){
+  var o = oddsFor(k);
+  return RAR.slice().reverse().filter(function(r){ return o[r] > 0; }).map(function(r){
+    return '<span style="--rc:' + RCOLOR[r] + '">' + r + ' <b>' + (o[r] * 100 >= 10 ? (o[r] * 100).toFixed(0) : (o[r] * 100).toFixed(1)) + '%</b></span>';
+  }).join(" · ");
+}
+function renderPacks(){
+  if(!PACKS[S.cur]) S.cur = "all";
+  var h = "";
+  Object.keys(PACKS).forEach(function(k){
+    var pk = PACKS[k];
+    h += '<div class="pk' + (S.cur === k ? " sel" : "") + '" data-pack="' + esc(k) + '">' + packHTML(k, true) +
+      '<div class="pk-nm">' + esc(pk.short) + '</div><div class="pk-n">∞</div></div>';
+  });
+  $("#packstrip").innerHTML = h;
+  var pk2 = PACKS[S.cur];
+  $("#pkInfo").innerHTML = '<b>' + esc(pk2.name) + '</b> · ' + esc(pk2.desc) + (POOL.length ? '<div class="pk-odds">' + oddsText(S.cur) + '</div>' : "");
+  $("#openBtn").disabled = !POOL.length;
+  $("#tenBtn").disabled = !POOL.length;
+  $("#openBtn").textContent = "開一個「" + pk2.short + "」";
+  $("#fastChk").checked = !!S.fast;
+  if(!stageCard) renderStageEmpty();
+}
+var CF = {q:"", r:"", c:"", o:"rarity"};
+function renderCatFilter(){
+  var sel = $("#fc"), cur = CF.c, cats = {};
+  POOL.forEach(function(c){ cats[c.cat] = 1; });
+  var names = Object.keys(cats).sort(function(a, b){ var ia = CATORDER.indexOf(a), ib = CATORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  sel.innerHTML = '<option value="">全部分類</option>' + names.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join("");
+  if(cats[cur]) sel.value = cur; else { CF.c = ""; sel.value = ""; }
+}
+function renderDex(){
+  var q = CF.q, r = CF.r, cc = CF.c;
+  var list = POOL.filter(function(c){
+    return (!r || c.r === r) && (!cc || c.cat === cc) &&
+      (!q || lc(c.t).indexOf(q) >= 0 || lc(c.a).indexOf(q) >= 0 || lc(c.work).indexOf(q) >= 0);
+  });
+  var col = new Intl.Collator("ja");
+  function byRar(a, b){ return RAR.indexOf(b.r) - RAR.indexOf(a.r) || col.compare(a.t, b.t); }
+  if(CF.o === "owned") list.sort(function(a, b){ return (S.col[b.id] ? 1 : 0) - (S.col[a.id] ? 1 : 0) || byRar(a, b); });
+  else if(CF.o === "recent") list.sort(function(a, b){ return (S.gotAt[b.id] || 0) - (S.gotAt[a.id] || 0) || byRar(a, b); });
+  else if(CF.o === "song") list.sort(function(a, b){ return col.compare(a.t, b.t); });
+  else if(CF.o === "artist") list.sort(function(a, b){ return col.compare(a.a || "\uffff", b.a || "\uffff") || col.compare(a.t, b.t); });
+  else list.sort(byRar);
+  $("#dexgrid").innerHTML = list.length ? list.map(function(c){ return cardHTML(c, !!S.col[c.id]); }).join("") : '<div class="sub">沒有符合的歌</div>';
+  $("#dexcount").textContent = list.length + " 首";
+  var cnt = {}; RAR.forEach(function(x){ cnt[x] = [0, 0]; });
+  POOL.forEach(function(c){ cnt[c.r][1]++; if(S.col[c.id]) cnt[c.r][0]++; });
+  $("#dexstats").innerHTML = RAR.slice().reverse().map(function(x){
+    return '<span class="ds" style="--rc:' + RCOLOR[x] + '"><i></i>' + x + " " + cnt[x][0] + "/" + cnt[x][1] + "</span>";
+  }).join("");
+}
+
+/* ---------- 獎盃 ---------- */
+function catDone(){
+  var by = {};
+  POOL.forEach(function(c){ var o = by[c.cat] = by[c.cat] || [0, 0]; o[1]++; if(S.col[c.id]) o[0]++; });
+  return Object.keys(by).some(function(k){ return by[k][1] >= 3 && by[k][0] === by[k][1]; });
+}
+var TROPHIES = [
+  {id:"first", ic:"♪", n:"第一抽", d:"開出第一張卡", ok:function(){ return S.opened >= 1; }},
+  {id:"sr1", ic:"◆", n:"史詩起步", d:"抽到第一張 SR", ok:function(){ return S.best >= 2; }},
+  {id:"ssr1", ic:"★", n:"傳說降臨", d:"抽到第一張 SSR", ok:function(){ return S.best >= 3; }},
+  {id:"ur1", ic:"✦", n:"傳奇誕生", d:"抽到第一張 UR", ok:function(){ return S.best >= 4; }},
+  {id:"c10", ic:"▦", n:"十首入手", d:"收錄 10 首歌", ok:function(){ return ownedCount() >= 10; }},
+  {id:"c50", ic:"▦", n:"五十首", d:"收錄 50 首歌", ok:function(){ return ownedCount() >= 50; }},
+  {id:"c200", ic:"▦", n:"兩百首", d:"收錄 200 首歌", ok:function(){ return ownedCount() >= 200; }},
+  {id:"call", ic:"♛", n:"全圖鑑", d:"收錄曲庫裡的全部歌曲", ok:function(){ return POOL.length > 0 && ownedCount() >= POOL.length; }},
+  {id:"cat", ic:"◈", n:"分類收齊", d:"收齊任一個（至少 3 首的）分類", ok:catDone},
+  {id:"fav", ic:"☆", n:"心頭好", d:"收錄一首你標了星號的歌", ok:function(){ return ownedCount(function(c){ return c.fav; }) >= 1; }},
+  {id:"dup", ic:"≡", n:"愛不釋手", d:"同一首歌抽到 5 次", ok:function(){ return POOL.some(function(c){ return (S.col[c.id] || 0) >= 5; }); }},
+  {id:"o100", ic:"∞", n:"百包達成", d:"累計開包 100 次", ok:function(){ return S.opened >= 100; }},
+  {id:"o1000", ic:"∞", n:"千包達成", d:"累計開包 1000 次", ok:function(){ return S.opened >= 1000; }},
+  {id:"lv10", ic:"▲", n:"十級", d:"達到 Lv.10", ok:function(){ return S.lv >= 10; }},
+  {id:"lv50", ic:"▲", n:"五十級", d:"達到 Lv.50", ok:function(){ return S.lv >= 50; }}
+];
+function checkTrophies(){
+  var n = 0;
+  TROPHIES.forEach(function(t){
+    if(!S.trophies[t.id] && t.ok()){ S.trophies[t.id] = 1; n++; toast("解鎖獎盃：" + t.n); }
+  });
+  return n;
+}
+function renderTrophies(){
+  $("#trophygrid").innerHTML = TROPHIES.map(function(t){
+    var got = !!S.trophies[t.id];
+    return '<div class="trophy' + (got ? " got" : "") + '"><div class="ic">' + t.ic + '</div><div><b>' + t.n + '</b><span>' + t.d + '</span></div></div>';
+  }).join("");
+}
+
+/* ---------- 詳情 ---------- */
+function stat(label, value){ return '<div class="stat"><span>' + label + '</span><b>' + value + '</b></div>'; }
+function showCard(id){
+  var c = CARD[id];
+  if(!c || !S.col[id]) return;
+  var img = c.img ? '<img src="' + esc(c.img) + '" alt="" onerror="this.remove()">' : '';
+  var h = '<div class="dt-head"><div class="dt-cv">' + img + '<span class="ph">' + esc(c.t.charAt(0)) + '</span></div>' +
+    '<div class="dt-meta"><span class="rb big" style="--rc:' + RCOLOR[c.r] + '">' + c.r + ' ' + RARNAME[c.r] + '</span>' +
+    '<h2>' + esc(c.t) + '</h2><div class="dt-ar">' + esc(c.a || "（無歌手）") + '</div>' +
+    (c.yr ? '<span class="chip">' + c.yr + ' 年</span>' : "") + '<span class="chip">' + esc(c.cat) + '</span>' + (c.fav ? '<span class="chip">★ 收藏</span>' : "") + '</div></div>';
+  var st = [stat("稀有度", c.r), stat("已收錄", "×" + S.col[id])];
+  if(c.work) st.push(stat("關聯作品", esc(c.work)));
+  if(c.album) st.push(stat("專輯", esc(c.album)));
+  if(c.dur) st.push(stat("時長", fmtDur(c.dur)));
+  h += '<div class="dt-stats">' + st.join("") + '</div>';
+  if(c.remarks) h += '<div class="note">備註：' + esc(c.remarks) + '</div>';
+  h += '<div class="dt-btns"><button class="btn small" data-play="' + esc(c.id) + '">▶ 開啟播放</button>' +
+    '<button class="btn ghost small" data-gsearch="' + esc(c.id) + '">Google 搜尋</button></div>';
+  $("#mbody").innerHTML = h;
+  $("#modal").classList.add("show");
+}
+function closeModal(){ $("#modal").classList.remove("show"); }
+
+/* ---------- 關於 ---------- */
+function renderAbout(){
+  var o = BASE;
+  $("#about").innerHTML =
+    "<h3>玩法</h3><p>卡池就是你的曲庫：每一首歌是一張卡。開包不限次數，也沒有冷卻；可以選「全部歌曲」，或只抽某個分類 / 收藏的歌。「十連抽」一次開 10 張。</p>" +
+    "<p>未收錄的歌更容易抽到，重複越多越難再抽到。等級越高，SR 以上的機率越高（上限 ×1.6）。每 " + PITY_SSR + " 抽必出 SSR 以上，每 " + PITY_UR + " 抽必出 UR。</p>" +
+    "<h3>稀有度</h3><p>稀有度是依歌曲本身固定算出來的，同一首歌永遠是同一個稀有度，新增或刪掉別的歌不會影響它：UR 約 2%、SSR 約 8%、SR 約 20%、R 約 30%、N 約 40%。</p>" +
+    "<p>基礎出卡機率：UR " + (o.UR * 100) + "% · SSR " + (o.SSR * 100) + "% · SR " + (o.SR * 100) + "% · R " + (o.R * 100) + "% · N " + (o.N * 100) + "%。</p>" +
+    "<h3>資料</h3><p class='sub'>歌曲資料直接讀自曲庫，在曲庫新增、刪除或改分類後，回到這一頁就會更新；收藏的星號也會同步。封面是歌曲連結為 YouTube 時的影片縮圖，沒有連結就顯示歌名第一個字。收錄進度存在這個 App 裡，與曲庫資料分開。</p>" +
+    "<h3>存檔</h3><p><button class='btn ghost small' id='reset'>重置抽卡存檔</button></p>";
+}
+function renderAll(){ renderHeader(); renderPacks(); renderCatFilter(); renderDex(); renderTrophies(); renderAbout(); renderVol(); }
+function go(tab){
+  var dim = $("#rvDim"); if(dim) dim.remove();
+  var btns = document.querySelectorAll("#tabs button");
+  for(var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", btns[i].getAttribute("data-tab") === tab);
+  var views = document.querySelectorAll(".view");
+  for(var j = 0; j < views.length; j++) views[j].classList.toggle("on", views[j].id === "v-" + tab);
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click", function(e){
+  var t = e.target, el;
+  if((el = t.closest("[data-tab]"))){ go(el.getAttribute("data-tab")); return; }
+  if((el = t.closest(".pk[data-pack]"))){
+    S.cur = el.getAttribute("data-pack"); save(); stageCard = null; renderPacks(); sfx("click"); return;
+  }
+  if((el = t.closest("[data-play]"))){ var c1 = CARD[el.getAttribute("data-play")]; if(c1) openSong(c1); return; }
+  if((el = t.closest("[data-gsearch]"))){
+    var c2 = CARD[el.getAttribute("data-gsearch")];
+    if(c2) openUrl("https://www.google.com/search?q=" + encodeURIComponent([c2.t, c2.a].filter(Boolean).join(" ")));
+    return;
+  }
+  if((el = t.closest(".card[data-id]"))){ showCard(el.getAttribute("data-id")); return; }
+  if(t.id === "openBtn"){ openPack(); return; }
+  if(t.id === "tenBtn"){ openTen(); return; }
+  if(t.id === "muteBtn"){ S.mute = !S.mute; save(); applyVol(); if(!S.mute) sfx("click"); return; }
+  if(t.id === "x" || t.id === "modal"){ closeModal(); return; }
+  if(t.id === "reset"){
+    if(confirm("確定清空抽卡存檔？（曲庫的歌不受影響）")){
+      try{ localStorage.removeItem(KEY); }catch(err){}
+      S = defState(); save(); stageCard = null; renderAll(); toast("存檔已重置");
+    }
+  }
+});
+document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeModal(); });
+$("#q").addEventListener("input", function(){ CF.q = lc(this.value.trim()); renderDex(); });
+$("#fr").addEventListener("change", function(){ CF.r = this.value; renderDex(); });
+$("#fc").addEventListener("change", function(){ CF.c = this.value; renderDex(); });
+$("#fo").addEventListener("change", function(){ CF.o = this.value; renderDex(); });
+$("#volRange").addEventListener("input", function(){ S.vol = this.value / 100; renderVol(); save(); });
+$("#fastChk").addEventListener("change", function(){ S.fast = this.checked; save(); });
+
+/* ---------- 啟動與同步 ---------- */
+function refresh(){
+  return readSongs().then(function(list){
+    buildData(list);
+    if(!busy){
+      renderHeader(); renderPacks(); renderCatFilter(); renderDex(); renderTrophies(); renderAbout();
+    }
+  });
+}
+window.addEventListener("message", function(e){
+  if(e.origin === location.origin && e.data && e.data.t === "gacha-refresh") refresh();
+});
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) refresh(); });
+refresh().then(function(){ renderAll(); });
+})();
+</script>
+</body>
+</html>
